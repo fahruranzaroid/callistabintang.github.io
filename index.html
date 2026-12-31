@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday — Pengalaman Interaktif Spesial</title>
+  <meta name="description" content="Ucapan ulang tahun interaktif sinematik 6 babak dengan animasi bunga cat air, kue berlapis, foto kenangan, surat perkamen, dan galaksi Three.js." />
+
+  <!-- Google Fonts: Serif editorial, tulisan tangan lembut, & sans-serif modern -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Tekstur kertas halus & overlay transisi radial wipe -->
+    <div class="paper-grain" aria-hidden="true"></div>
+    <div id="radial-wipe" aria-hidden="true"></div>
+
+    <!-- Kontrol sudut kanan atas -->
+    <div class="top-controls">
+      <button id="sound-toggle" class="icon-pill" type="button" aria-label="Aktifkan atau matikan suara">
+        🔊 Suara
+      </button>
+    </div>
+
+    <!-- ==================== BABAK 1: AMPLOP & LEDAKAN BUNGA ==================== -->
+    <section id="scene-1" class="scene is-active" aria-label="Amplop Bunga Cat Air">
+      <div class="scene1-ambient" aria-hidden="true"></div>
+
+      <div class="envelope-stage">
+        <p class="intro-title">Sedikit Surprise untuk Callista</p>
+
+        <button id="envelope-btn" class="wc-envelope-btn" type="button" aria-label="Buka amplop ucapan ulang tahun">
+          <div class="wc-env-back"></div>
+          <div id="dried-bouquet" class="dried-bouquet" aria-hidden="true"></div>
+          <div class="wc-env-front" aria-hidden="true">
+            <div class="wc-env-front-left"></div>
+            <div class="wc-env-front-right"></div>
+            <div class="wc-env-front-bottom"></div>
+          </div>
+          <div class="wc-env-flap" aria-hidden="true"></div>
+          <span class="wax-seal-btn" aria-hidden="true">✿</span>
+        </button>
+
+        <p id="scene1-hint" class="hint-pill">Ketuk amplop untuk membuka kejutan</p>
+      </div>
+
+      <div id="flower-burst-layer" aria-hidden="true"></div>
+    </section>
+
+    <!-- ==================== BABAK 2: KOTAK KADO (KUNING) ==================== -->
+    <section id="scene-2" class="scene" aria-label="Kotak Kado">
+      <div class="sunbeams" aria-hidden="true"></div>
+      <div id="gift-sparkle-layer" class="gift-sparkle-layer" aria-hidden="true"></div>
+
+      <div class="gift-stage">
+        <div class="gift-glow" aria-hidden="true"></div>
+
+        <button id="gift-box-btn" class="gift-box-btn" type="button" aria-label="Ketuk kotak kado untuk kejutan">
+          <div class="gift-lid">
+            <div class="gift-bow" aria-hidden="true">
+              <div class="bow-loop"></div>
+              <div class="bow-loop right"></div>
+              <div class="bow-knot"></div>
+            </div>
+          </div>
+          <div class="gift-body"></div>
+        </button>
+
+        <h2 id="scene2-prompt" class="gift-prompt">Tap the gift box for a surprise</h2>
+        <p id="scene2-sub" class="gift-sub">Ada sesuatu yang menarik di dalam</p>
+      </div>
+    </section>
+
+    <!-- ==================== BABAK 3: KUE & WIDGET MEMORI ==================== -->
+    <section id="scene-3" class="scene" aria-label="Kue Ulang Tahun dan Widget Memori">
+      <div id="sky-decor" class="sky-decor" aria-hidden="true">
+        <div class="cloud c1"></div>
+        <div class="cloud c2"></div>
+        <div class="cloud c3"></div>
+      </div>
+      <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+      <button id="mobile-widget-toggle" class="icon-pill mobile-widget-toggle" type="button">
+        🎵 Lagu
+      </button>
+
+      <div class="scene3-layout">
+        <!-- Panel Kiri: Glassmorphism Memory Widgets -->
+        <aside id="memory-panel" class="memory-panel" aria-label="Lagu dan video">
+          <!-- 1. Pemutar Lagu -->
+          <div class="glass-card">
+            <div class="widget-header">
+              <span class="widget-tag">♪ Pemutar Lagu</span>
+              <span style="font-size:0.7rem;color:#9b6f1e;">Music Box</span>
+            </div>
+            <div class="music-row">
+              <button id="music-play-btn" class="play-circle" type="button" aria-label="Putar lagu">▶</button>
+              <div class="music-meta">
+                <div id="music-title" class="music-title">Golden Birthday Serenade</div>
+                <div id="music-artist" class="music-artist">Music Box Edition</div>
+                <div class="track-bar">
+                  <div id="music-progress" class="track-progress"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Video motion graphic (muncul bila motionVideo.src diisi) -->
+          <div id="video-card" class="glass-card" hidden>
+            <div class="widget-header"><span class="widget-tag">🎬 Video Untukmu</span></div>
+            <button id="video-open-btn" class="cta-btn video-open-btn" type="button"></button>
+          </div>
+        </aside>
+
+        <!-- Kanan: Kue Berlapis & Ucapan -->
+        <div class="cake-stage">
+          <h1 class="cake-heading">
+            <span id="scene3-title">Happy Birthday!</span>
+            <span id="scene3-subtitle" class="cake-subheading">Callista Bintang Apsari</span>
+          </h1>
+
+          <div id="cake-wrapper" class="cake-wrapper" aria-label="Animasi kue ulang tahun berlapis">
+            <div class="cake-aura" aria-hidden="true"></div>
+
+            <!-- Lilin (muncul terakhir dari atas) -->
+            <div class="candles-row cake-piece">
+              <div class="candle num"><span class="flame"></span><span class="digit">1</span></div>
+              <div class="candle num"><span class="flame"></span><span class="digit">8</span></div>
+            </div>
+
+            <!-- Lapisan Atas -->
+            <div class="cake-tier tier-top cake-piece">
+              <div class="cake-frosting">
+                <span class="drip" style="left:10px;height:18px;"></span>
+                <span class="drip" style="left:46px;height:22px;"></span>
+                <span class="drip" style="left:82px;height:15px;"></span>
+              </div>
+              <div class="cake-pearls"><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+
+            <!-- Lapisan Tengah -->
+            <div class="cake-tier tier-middle cake-piece">
+              <div class="cake-frosting strawberry">
+                <span class="drip" style="left:14px;height:20px;"></span>
+                <span class="drip" style="left:54px;height:24px;"></span>
+                <span class="drip" style="left:98px;height:18px;"></span>
+                <span class="drip" style="left:134px;height:22px;"></span>
+              </div>
+              <div class="cake-pearls"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+
+            <!-- Lapisan Bawah -->
+            <div class="cake-tier tier-bottom cake-piece">
+              <div class="cake-frosting">
+                <span class="drip" style="left:16px;height:22px;"></span>
+                <span class="drip" style="left:60px;height:26px;"></span>
+                <span class="drip" style="left:106px;height:18px;"></span>
+                <span class="drip" style="left:152px;height:25px;"></span>
+                <span class="drip" style="left:184px;height:17px;"></span>
+              </div>
+              <div class="cake-pearls"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+
+            <!-- Piring -->
+            <div class="cake-plate cake-piece"></div>
+          </div>
+
+          <p class="balloon-hint">🎈 Coba pecahkan balonnya!</p>
+
+          <div class="cake-actions">
+            <button id="wish-btn" class="ghost-btn wish-btn" type="button">🕯 Tiup Lilin &amp; Buat Harapan</button>
+            <button id="scene3-next-btn" class="cta-btn" type="button">Lanjut →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BABAK 4: FOTO DARI PENERIMA ==================== -->
+    <section id="scene-4" class="scene" aria-label="Unggah foto">
+      <div class="upload-stage">
+        <h2 id="scene4-title" class="album-title"></h2>
+        <p id="scene4-hint" class="album-hint"></p>
+        <p id="privacy-note" class="privacy-note"></p>
+        <input id="photo-input" type="file" accept="image/*" multiple hidden />
+        <button id="photo-pick-btn" class="ghost-btn" type="button">📷 Pilih Foto</button>
+        <p id="upload-status" class="upload-status" role="status"></p>
+        <div id="photo-grid" class="photo-grid"></div>
+        <div class="upload-actions">
+          <button id="scene4-next-btn" class="cta-btn" type="button">Buka Surat Spesial →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BABAK 5: AMPLOP SURAT & SENJA ==================== -->
+    <section id="scene-5" class="scene" aria-label="Amplop Surat Ucapan">
+      <div class="letter-stage">
+        <button id="letter-envelope" class="letter-envelope" type="button" aria-label="Ketuk segel hati untuk membaca surat">
+          <div class="l-env-body"></div>
+          <div class="l-env-front"></div>
+          <div class="l-env-flap"></div>
+          <span class="heart-seal" aria-hidden="true">❤</span>
+        </button>
+
+        <p id="letter-hint" class="letter-hint">Ketuk segel hati untuk membaca surat</p>
+
+        <article id="parchment-card" class="parchment-card" aria-live="polite">
+          <div class="letter-cake-icon reveal-item" style="--i:0" aria-hidden="true">🎂</div>
+          <h3 id="letter-salutation" class="letter-salutation reveal-item" style="--i:1"></h3>
+          <div id="letter-body" class="letter-body"></div>
+          <div class="letter-sign reveal-item" id="letter-sign" style="--i:9">
+            <span id="letter-closing"></span>
+            <strong id="letter-signature"></strong>
+          </div>
+          <div class="letter-action-row reveal-item" id="letter-action-row" style="--i:10">
+            <button id="scene5-next-btn" class="cta-btn" type="button">Menuju Bintang Bintang ✨</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== BABAK 6: FINALE LUAR ANGKASA 3D ==================== -->
+    <section id="scene-6" class="scene" aria-label="Finale Luar Angkasa 3D">
+      <canvas id="space-canvas"></canvas>
+
+      <div class="space-hud">
+        <h2 id="space-title" class="space-title">Across the Stars, With You</h2>
+        <p id="space-subtitle" class="space-subtitle">Gerakkan kursor atau geser layar untuk menjelajahi galaksi</p>
+      </div>
+
+      <div class="space-actions">
+        <button id="space-pause-btn" class="space-pill" type="button">❚❚ Jeda Orbit</button>
+        <button id="space-photos-btn" class="space-pill" type="button" hidden>📷 Fotomu</button>
+        <button id="space-replay-btn" class="space-pill" type="button">↻ Ulangi dari Awal</button>
+      </div>
+
+      <!-- Fokus konstelasi (diisi otomatis dari config.finale.constellations) -->
+      <div id="constellation-nav" class="constellation-nav" role="group" aria-label="Fokus konstelasi"></div>
+
+      <!-- Kontrol kamera: putar 90° kiri/kanan & pandang dari atas -->
+      <div id="finale-view" class="finale-audio finale-view" role="group" aria-label="Kontrol kamera">
+        <button id="view-left" class="glass-icon-btn" type="button" aria-label="Putar 90 derajat ke kiri" title="Putar 90° ke kiri">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="st" d="M5 12a7.5 7.5 0 1 0 2.4-5.5"/><path class="st" d="M4.8 3.8v4.4h4.4"/></svg>
+        </button>
+        <button id="view-right" class="glass-icon-btn" type="button" aria-label="Putar 90 derajat ke kanan" title="Putar 90° ke kanan">
+          <svg viewBox="0 0 24 24" style="transform:scaleX(-1)" aria-hidden="true"><path class="st" d="M5 12a7.5 7.5 0 1 0 2.4-5.5"/><path class="st" d="M4.8 3.8v4.4h4.4"/></svg>
+        </button>
+        <button id="view-top" class="glass-icon-btn" type="button" aria-label="Pandang dari atas" title="Pandang dari atas / samping">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse class="st" cx="12" cy="12" rx="9" ry="4.2"/><circle cx="12" cy="12" r="2.1"/></svg>
+        </button>
+      </div>
+
+      <!-- Kontrol musik Babak 6 (glassmorphism) -->
+      <div id="finale-audio" class="finale-audio" role="group" aria-label="Kontrol musik">
+        <button id="finale-play-btn" class="glass-icon-btn" type="button" aria-label="Jeda musik" title="Putar / Jeda">
+          <svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
+          <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+        </button>
+        <button id="finale-mute-btn" class="glass-icon-btn" type="button" aria-label="Matikan suara" title="Bisukan / Nyalakan">
+          <svg class="ico-vol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <svg class="ico-mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Modal preview foto & video -->
+    <div id="photo-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Detail kenangan">
+      <div class="modal-card">
+        <button id="photo-modal-close" class="modal-close" type="button" aria-label="Tutup">✕</button>
+        <div id="photo-modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Libraries CDN (dengan fallback otomatis bila offline) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+
+  <!-- Modul Aplikasi -->
+  <script src="config.js" defer></script>
+  <script src="flowers.js" defer></script>
+  <script src="flowers-burst.js" defer></script>
+  <script src="warp.js" defer></script>
+  <script src="deepspace.js" defer></script>
+  <script src="finale-envelope.js" defer></script>
+  <script src="finale-audio.js" defer></script>
+  <script src="space.js" defer></script>
+  <script src="ambient.js" defer></script>
+  <script src="photos.js" defer></script>
+  <script src="celebrate.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
